@@ -297,5 +297,10 @@ function getCurrentFinancialYear() {
   return month >= 7 ? `${year}/${year + 1}` : `${year - 1}/${year}`;
 }
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`PocketMoney running on http://localhost:${PORT}`));
+// Export for Vercel serverless; also listen locally when run directly
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => console.log(`PocketMoney running on http://localhost:${PORT}`));
+}
+
+module.exports = app;
