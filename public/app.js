@@ -456,12 +456,6 @@ function setBasiqStatus(msg, isError = false) {
 }
 
 $('btn-connect-bank').addEventListener('click', async () => {
-  const email = $('basiq-email').value.trim();
-  if (!email) {
-    setBasiqStatus('ERROR: Please enter your email address.', true);
-    return;
-  }
-
   const btn = $('btn-connect-bank');
   btn.disabled = true;
   setBasiqStatus('[ Contacting Basiq... ]');
@@ -470,7 +464,7 @@ $('btn-connect-bank').addEventListener('click', async () => {
     const res = await fetch('/api/basiq/connect', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({}),
     });
     const data = await res.json();
     if (!res.ok) {

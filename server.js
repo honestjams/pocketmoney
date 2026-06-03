@@ -295,7 +295,7 @@ Return a JSON object:
 async function getBasiqServerToken() {
   const apiKey = process.env.BASIQ_API_KEY;
   if (!apiKey) throw new Error('BASIQ_API_KEY not configured');
-  const credentials = Buffer.from(`${apiKey}:`).toString('base64');
+  const credentials = Buffer.from(`${apiKey.trim()}:`).toString('base64');
   const res = await fetch('https://au-api.basiq.io/token', {
     method: 'POST',
     headers: {
@@ -303,7 +303,7 @@ async function getBasiqServerToken() {
       'Content-Type': 'application/x-www-form-urlencoded',
       'basiq-version': '3.0',
     },
-    body: 'scope=SERVER_ACCESS',
+    body: 'scope=SERVER_ACCESS&grant_type=client_credentials',
   });
   if (!res.ok) {
     const text = await res.text();
@@ -317,8 +317,8 @@ app.post('/api/basiq/connect', async (req, res) => {
   if (!process.env.BASIQ_API_KEY) {
     return res.status(400).json({ error: 'BASIQ_API_KEY not configured' });
   }
-  const { email } = req.body;
-  if (!email) return res.status(400).json({ error: 'email is required' });
+  // Generate a throwaway email internally — no need to ask the user
+  const placeholderEmail = `user-${uuidv4()}@pocketmoney.app`;
   try {
     const token = await getBasiqServerToken();
 
@@ -330,7 +330,7 @@ app.post('/api/basiq/connect', async (req, res) => {
         'Content-Type': 'application/json',
         'basiq-version': '3.0',
       },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email: placeholderEmail }),
     });
     if (!userRes.ok) {
       const text = await userRes.text();
