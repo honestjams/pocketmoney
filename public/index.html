@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PocketMoney - Bank Statement Analyser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="header">
+    <h1>POCKETMONEY</h1>
+    <p>Bank Statement Analyser &amp; Financial Advisor</p>
+    <hr>
+    <p><small>Upload your bank statements to get a complete picture of your finances and personalised advice.</small></p>
+  </div>
+
+  <!-- NAV TABS -->
+  <div id="nav">
+    <a href="#" class="tab active" data-section="upload-section">[ UPLOAD ]</a>
+    <a href="#" class="tab disabled" data-section="confirm-section" id="tab-confirm">[ CONFIRM ]</a>
+    <a href="#" class="tab disabled" data-section="analysis-section" id="tab-analysis">[ ANALYSIS ]</a>
+    <a href="#" class="tab disabled" data-section="tax-section" id="tab-tax">[ TAX ]</a>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════════════════ UPLOAD SECTION -->
+  <div id="upload-section" class="section active">
+    <h2>STEP 1: UPLOAD BANK STATEMENTS</h2>
+    <p>Upload one or more bank statements. Supported formats: <strong>PDF, CSV, TXT</strong></p>
+    <p>Your data is processed securely and not stored permanently.</p>
+
+    <div id="drop-zone">
+      <p><strong>DROP FILES HERE</strong></p>
+      <p>or</p>
+      <input type="file" id="file-input" multiple accept=".pdf,.csv,.txt">
+      <label for="file-input">[ SELECT FILES ]</label>
+    </div>
+
+    <div id="file-list"></div>
+
+    <div id="upload-actions" style="display:none">
+      <button id="btn-upload">[ ANALYSE STATEMENTS ]</button>
+    </div>
+
+    <div id="upload-status"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ CONFIRM SECTION -->
+  <div id="confirm-section" class="section">
+    <h2>STEP 2: CONFIRM DETAILS</h2>
+    <p>Claude has identified some transactions that need clarification. Please answer the questions below so we can give you the most accurate analysis.</p>
+
+    <div id="clarifications-list"></div>
+
+    <div id="transactions-preview">
+      <h3>TRANSACTION PREVIEW</h3>
+      <div id="transactions-table-wrap"></div>
+    </div>
+
+    <button id="btn-confirm">[ CONFIRM &amp; CONTINUE ]</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ ANALYSIS SECTION -->
+  <div id="analysis-section" class="section">
+    <h2>STEP 3: FINANCIAL ANALYSIS</h2>
+    <div id="analysis-loading" style="display:none"><p>[ Analysing your finances... please wait ]</p></div>
+    <div id="analysis-content"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ TAX SECTION -->
+  <div id="tax-section" class="section">
+    <h2>AUSTRALIAN TAX SUGGESTIONS</h2>
+    <div id="tax-loading" style="display:none"><p>[ Calculating tax strategies... please wait ]</p></div>
+    <div id="tax-content">
+      <p>Complete the financial analysis first, then click below to generate personalised Australian tax suggestions based on your transaction history.</p>
+      <button id="btn-tax">[ GENERATE TAX SUGGESTIONS ]</button>
+    </div>
+  </div>
+
+</div><!-- /#app -->
+
+<div id="footer">
+  <hr>
+  <p><small>PocketMoney uses Claude AI to analyse your statements. This is general information only, not financial advice. For personalised financial and tax advice, consult a licensed professional.</small></p>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

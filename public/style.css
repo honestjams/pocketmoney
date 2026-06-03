@@ -1,0 +1,239 @@
+/* ═══════════════════════════════════════════════
+   POCKETMONEY - Early 90s B&W Style
+   ═══════════════════════════════════════════════ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #ffffff;
+  color: #000000;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 { font-size: 28px; letter-spacing: 6px; margin-bottom: 4px; }
+h2 { font-size: 16px; margin: 16px 0 8px; border-bottom: 1px solid #000; padding-bottom: 4px; }
+h3 { font-size: 14px; margin: 12px 0 6px; }
+h4 { font-size: 13px; margin: 8px 0 4px; }
+
+p { margin-bottom: 8px; }
+hr { border: none; border-top: 1px solid #000; margin: 12px 0; }
+small { font-size: 11px; }
+
+a { color: #000; }
+
+/* ── NAV ── */
+#nav { margin: 12px 0; }
+.tab {
+  display: inline-block;
+  padding: 4px 8px;
+  margin-right: 4px;
+  border: 1px solid #000;
+  text-decoration: none;
+  color: #000;
+  cursor: pointer;
+}
+.tab:hover, .tab.active { background: #000; color: #fff; }
+.tab.disabled { border-style: dashed; color: #888; pointer-events: none; }
+
+/* ── SECTIONS ── */
+.section { display: none; padding: 8px 0; }
+.section.active { display: block; }
+
+/* ── UPLOAD ── */
+#drop-zone {
+  border: 2px dashed #000;
+  padding: 24px;
+  text-align: center;
+  margin: 12px 0;
+  cursor: pointer;
+}
+#drop-zone.drag-over { background: #f0f0f0; }
+#drop-zone label {
+  display: inline-block;
+  border: 1px solid #000;
+  padding: 4px 12px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+#drop-zone label:hover { background: #000; color: #fff; }
+#file-input { display: none; }
+
+#file-list { margin: 8px 0; }
+.file-item {
+  border: 1px solid #000;
+  padding: 4px 8px;
+  margin: 4px 0;
+  display: flex;
+  justify-content: space-between;
+}
+.file-item .remove { cursor: pointer; font-weight: bold; }
+.file-item .remove:hover { text-decoration: underline; }
+
+/* ── BUTTONS ── */
+button {
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+  padding: 6px 16px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 8px 0;
+}
+button:hover { background: #000; color: #fff; }
+button:disabled { border-style: dashed; color: #888; cursor: not-allowed; }
+button:disabled:hover { background: #fff; color: #888; }
+
+/* ── STATUS / LOADING ── */
+#upload-status, .status-msg {
+  margin: 8px 0;
+  padding: 4px 8px;
+  border: 1px solid #000;
+  display: none;
+}
+#upload-status.visible, .status-msg.visible { display: block; }
+.error { border-left: 4px solid #000; background: #f8f8f8; }
+
+/* ── TABLES ── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 12px;
+}
+th {
+  background: #000;
+  color: #fff;
+  padding: 4px 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+td {
+  padding: 3px 6px;
+  border-bottom: 1px solid #ccc;
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #f8f8f8; }
+tr:hover td { background: #efefef; }
+
+.amount-debit { }
+.amount-credit { font-weight: bold; }
+
+/* ── CLARIFICATIONS ── */
+.clarification-item {
+  border: 1px solid #000;
+  padding: 8px;
+  margin: 8px 0;
+}
+.clarification-item label { display: block; margin-bottom: 4px; font-weight: bold; }
+.clarification-item input[type="text"],
+.clarification-item select {
+  width: 100%;
+  border: 1px solid #000;
+  padding: 4px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  background: #fff;
+}
+
+/* ── ANALYSIS CARDS ── */
+.card {
+  border: 1px solid #000;
+  padding: 12px;
+  margin: 10px 0;
+}
+.card-header {
+  background: #000;
+  color: #fff;
+  padding: 4px 8px;
+  margin: -12px -12px 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 8px 0;
+}
+.profile-stat {
+  border: 1px solid #000;
+  padding: 8px;
+  text-align: center;
+}
+.profile-stat .stat-value { font-size: 20px; font-weight: bold; }
+.profile-stat .stat-label { font-size: 11px; }
+
+.status-good { }
+.status-warning { font-style: italic; }
+.status-high { font-weight: bold; text-decoration: underline; }
+
+/* bar chart */
+.bar-container { margin: 3px 0; }
+.bar-label { display: inline-block; width: 160px; font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: middle; }
+.bar-track { display: inline-block; width: 200px; background: #eee; height: 12px; vertical-align: middle; border: 1px solid #ccc; }
+.bar-fill { height: 100%; background: #000; }
+.bar-value { display: inline-block; margin-left: 6px; font-size: 11px; vertical-align: middle; }
+
+/* recommendations */
+.rec-item {
+  border: 1px solid #000;
+  padding: 8px;
+  margin: 6px 0;
+}
+.rec-priority { font-weight: bold; margin-bottom: 4px; }
+.rec-issue { margin-bottom: 4px; }
+.rec-action { border-left: 3px solid #000; padding-left: 8px; margin: 4px 0; }
+.rec-saving { text-align: right; font-size: 12px; }
+.alternatives { margin-top: 4px; font-size: 12px; }
+
+/* subscriptions */
+.sub-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid #ccc;
+}
+
+/* tax */
+.tax-deduction {
+  border: 1px solid #000;
+  padding: 8px;
+  margin: 6px 0;
+}
+.tax-deduction h4 { margin-bottom: 4px; }
+.tax-meta { font-size: 11px; color: #333; margin-top: 4px; }
+.found-badge { border: 1px solid #000; padding: 1px 4px; font-size: 10px; }
+
+.action-list { padding-left: 0; list-style: none; }
+.action-list li { border-bottom: 1px solid #ccc; padding: 4px 0; }
+.action-list li::before { content: ">> "; font-weight: bold; }
+
+.disclaimer {
+  border: 2px solid #000;
+  padding: 8px;
+  margin-top: 12px;
+  font-size: 11px;
+  background: #f8f8f8;
+}
+
+/* pagination */
+.pagination { margin: 8px 0; }
+.pagination button { margin: 0 2px; padding: 2px 8px; font-size: 12px; }
+
+/* responsive */
+@media (max-width: 600px) {
+  .profile-grid { grid-template-columns: 1fr; }
+  .bar-track { width: 100px; }
+  .bar-label { width: 100px; }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "pocketmoney",
+  "version": "1.0.0",
+  "description": "Bank statement analyser with spending insights and Australian tax suggestions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.52.0",
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "pdf-parse": "^1.1.1",
+    "csv-parse": "^5.5.3",
+    "uuid": "^9.0.0"
+  }
+}
