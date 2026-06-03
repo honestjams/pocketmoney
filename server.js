@@ -290,6 +290,167 @@ Return a JSON object:
   }
 });
 
+// ── Basiq open banking routes ─────────────────────────────────────────────────
+
+async function getBasiqServerToken() {
+  const apiKey = process.env.BASIQ_API_KEY;
+  if (!apiKey) throw new Error('BASIQ_API_KEY not configured');
+  const credentials = Buffer.from(`${apiKey}:`).toString('base64');
+  const res = await fetch('https://au-api.basiq.io/token', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Basic ${credentials}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'basiq-version': '3.0',
+    },
+    body: 'scope=SERVER_ACCESS',
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Basiq token error ${res.status}: ${text}`);
+  }
+  const data = await res.json();
+  return data.access_token;
+}
+
+app.post('/api/basiq/connect', async (req, res) => {
+  if (!process.env.BASIQ_API_KEY) {
+    return res.status(400).json({ error: 'BASIQ_API_KEY not configured' });
+  }
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ error: 'email is required' });
+  try {
+    const token = await getBasiqServerToken();
+
+    // Create user
+    const userRes = await fetch('https://au-api.basiq.io/users', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'basiq-version': '3.0',
+      },
+      body: JSON.stringify({ email }),
+    });
+    if (!userRes.ok) {
+      const text = await userRes.text();
+      throw new Error(`Create user error ${userRes.status}: ${text}`);
+    }
+    const user = await userRes.json();
+    const userId = user.id;
+
+    // Create auth link
+    const authLinkRes = await fetch(`https://au-api.basiq.io/users/${userId}/auth_links`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'basiq-version': '3.0',
+      },
+      body: JSON.stringify({}),
+    });
+    if (!authLinkRes.ok) {
+      const text = await authLinkRes.text();
+      throw new Error(`Auth link error ${authLinkRes.status}: ${text}`);
+    }
+    const authLinkData = await authLinkRes.json();
+    const authLink = authLinkData.links?.public || authLinkData.url || authLinkData.link;
+
+    res.json({ authLink, userId });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/basiq/poll/:userId', async (req, res) => {
+  if (!process.env.BASIQ_API_KEY) {
+    return res.status(400).json({ error: 'BASIQ_API_KEY not configured' });
+  }
+  const { userId } = req.params;
+  try {
+    const token = await getBasiqServerToken();
+
+    // Check connections
+    const connRes = await fetch(`https://au-api.basiq.io/users/${userId}/connections`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'basiq-version': '3.0' },
+    });
+    if (!connRes.ok) {
+      const text = await connRes.text();
+      throw new Error(`Connections error ${connRes.status}: ${text}`);
+    }
+    const connData = await connRes.json();
+    const connections = connData.data || connData.items || [];
+    if (connections.length === 0) {
+      return res.json({ ready: false });
+    }
+
+    // Fetch transactions
+    const txRes = await fetch(`https://au-api.basiq.io/users/${userId}/transactions`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'basiq-version': '3.0' },
+    });
+    if (!txRes.ok) {
+      const text = await txRes.text();
+      throw new Error(`Transactions error ${txRes.status}: ${text}`);
+    }
+    const txData = await txRes.json();
+    const rawTxs = txData.data || txData.items || [];
+
+    // Normalise to same shape as upload flow
+    const CATEGORY_MAP = {
+      'food-dining': 'Food & Dining',
+      'groceries': 'Groceries',
+      'transport': 'Transport',
+      'fuel': 'Fuel',
+      'shopping': 'Shopping',
+      'entertainment': 'Entertainment',
+      'streaming': 'Streaming',
+      'health': 'Health',
+      'insurance': 'Insurance',
+      'utilities': 'Utilities',
+      'rent': 'Rent/Mortgage',
+      'mortgage': 'Rent/Mortgage',
+      'loan': 'Loans',
+      'transfer': 'Transfers',
+      'government': 'Government/Tax',
+      'income': 'Income/Salary',
+      'salary': 'Income/Salary',
+    };
+    function normaliseCategory(cat) {
+      if (!cat) return 'Other';
+      const lower = cat.toLowerCase().replace(/[^a-z-]/g, '');
+      for (const [key, val] of Object.entries(CATEGORY_MAP)) {
+        if (lower.includes(key)) return val;
+      }
+      return 'Other';
+    }
+
+    const transactions = rawTxs.map(tx => {
+      const amount = parseFloat(tx.amount) || 0;
+      const type = amount >= 0 ? 'credit' : 'debit';
+      return {
+        date: tx.postDate || tx.transactionDate || tx.date || '',
+        description: tx.description || tx.merchant?.tradingName || '',
+        amount: Math.abs(amount),
+        type,
+        category: normaliseCategory(tx.subClass?.title || tx.class?.title || tx.category),
+      };
+    });
+
+    const sessionId = uuidv4();
+    sessions[sessionId] = {
+      rawText: `Basiq open banking data for user ${userId}`,
+      extracted: { transactions, accountSummary: null, clarificationNeeded: [] },
+      userConfirmations: {},
+    };
+
+    res.json({ ready: true, sessionId, transactions, clarificationNeeded: [] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 function getCurrentFinancialYear() {
   const now = new Date();
   const year = now.getFullYear();
