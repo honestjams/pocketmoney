@@ -30,7 +30,9 @@
 
   <!-- ══════════════════════════════════════════════════════ UPLOAD SECTION -->
   <div id="upload-section" class="section active">
-    <h2>STEP 1: UPLOAD BANK STATEMENTS</h2>
+    <h2>STEP 1: GET YOUR TRANSACTION DATA</h2>
+
+    <h3>OPTION 1: UPLOAD BANK STATEMENT</h3>
     <p>Upload one or more bank statements. Supported formats: <strong>PDF, CSV, TXT</strong></p>
     <p>Your data is processed securely and not stored permanently.</p>
 
@@ -48,6 +50,28 @@
     </div>
 
     <div id="upload-status"></div>
+
+    <hr style="border-style: dashed">
+    <p style="text-align:center">--- OR ---</p>
+    <hr style="border-style: dashed">
+
+    <h3>OPTION 2: CONNECT YOUR BANK (Open Banking)</h3>
+    <p>Securely connect your bank account via Basiq open banking. You will be redirected to authenticate with your bank.</p>
+
+    <div id="basiq-connect-form">
+      <label for="basiq-email">Your email address:</label><br>
+      <input type="email" id="basiq-email" placeholder="you@example.com" style="margin: 0.5em 0 1em 0; width: 100%; max-width: 400px;">
+      <br>
+      <button id="btn-connect-bank">[ CONNECT MY BANK ]</button>
+    </div>
+
+    <div id="basiq-waiting" style="display:none">
+      <p id="basiq-waiting-msg">[ Waiting for bank connection... please complete authorisation in the new tab ]</p>
+      <p><small>Checking for connection every 3 seconds (timeout: 3 minutes)</small></p>
+      <button id="btn-cancel-basiq">[ CANCEL ]</button>
+    </div>
+
+    <div id="basiq-status"></div>
   </div>
 
   <!-- ══════════════════════════════════════════════════════ CONFIRM SECTION -->

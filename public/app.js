@@ -442,6 +442,116 @@ function renderTax(data) {
   $('tax-content').innerHTML = html;
 }
 
+// ── Basiq open banking ───────────────────────────────────────────────────────
+
+let basiqPollInterval = null;
+let basiqPollCount = 0;
+const BASIQ_POLL_INTERVAL_MS = 3000;
+const BASIQ_POLL_MAX = 60; // 3 minutes
+
+function setBasiqStatus(msg, isError = false) {
+  const el = $('basiq-status');
+  el.textContent = msg;
+  el.className = 'visible' + (isError ? ' error' : '');
+}
+
+$('btn-connect-bank').addEventListener('click', async () => {
+  const email = $('basiq-email').value.trim();
+  if (!email) {
+    setBasiqStatus('ERROR: Please enter your email address.', true);
+    return;
+  }
+
+  const btn = $('btn-connect-bank');
+  btn.disabled = true;
+  setBasiqStatus('[ Contacting Basiq... ]');
+
+  try {
+    const res = await fetch('/api/basiq/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (data.error && data.error.includes('BASIQ_API_KEY')) {
+        setBasiqStatus('[ BASIQ_API_KEY not configured — open banking unavailable ]', true);
+      } else {
+        throw new Error(data.error || 'Connect failed');
+      }
+      btn.disabled = false;
+      return;
+    }
+
+    // Open the consent URL in a new tab
+    window.open(data.authLink, '_blank');
+
+    // Show waiting UI
+    $('basiq-connect-form').style.display = 'none';
+    $('basiq-waiting').style.display = 'block';
+    setBasiqStatus('[ Auth link opened in new tab — complete bank authorisation then return here ]');
+
+    // Start polling
+    basiqPollCount = 0;
+    basiqPollInterval = setInterval(() => startBasiqPoll(data.userId), BASIQ_POLL_INTERVAL_MS);
+  } catch (err) {
+    setBasiqStatus('ERROR: ' + err.message, true);
+    btn.disabled = false;
+  }
+});
+
+async function startBasiqPoll(userId) {
+  basiqPollCount++;
+  if (basiqPollCount > BASIQ_POLL_MAX) {
+    clearInterval(basiqPollInterval);
+    basiqPollInterval = null;
+    $('basiq-waiting').style.display = 'none';
+    $('basiq-connect-form').style.display = 'block';
+    $('btn-connect-bank').disabled = false;
+    setBasiqStatus('ERROR: Timed out waiting for bank connection. Please try again.', true);
+    return;
+  }
+
+  $('basiq-waiting-msg').textContent = `[ Waiting for bank connection... (${basiqPollCount}/${BASIQ_POLL_MAX}) ]`;
+
+  try {
+    const res = await fetch(`/api/basiq/poll/${userId}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Poll failed');
+
+    if (!data.ready) return; // keep polling
+
+    // Connected! Cancel polling and proceed
+    clearInterval(basiqPollInterval);
+    basiqPollInterval = null;
+
+    state.sessionId = data.sessionId;
+    state.transactions = data.transactions || [];
+    state.clarifications = data.clarificationNeeded || [];
+
+    setBasiqStatus(`[ Connected! Fetched ${state.transactions.length} transactions ]`);
+    $('basiq-waiting').style.display = 'none';
+
+    renderConfirmSection();
+    enableTab('tab-confirm');
+    showSection('confirm-section');
+  } catch (err) {
+    // Don't stop polling on a single error — just log it
+    console.warn('Basiq poll error:', err.message);
+  }
+}
+
+$('btn-cancel-basiq').addEventListener('click', () => {
+  if (basiqPollInterval) {
+    clearInterval(basiqPollInterval);
+    basiqPollInterval = null;
+  }
+  $('basiq-waiting').style.display = 'none';
+  $('basiq-connect-form').style.display = 'block';
+  $('btn-connect-bank').disabled = false;
+  setBasiqStatus('');
+});
+
 // ── Utility ──────────────────────────────────────────────────────────────────
 
 function escHtml(str) {
